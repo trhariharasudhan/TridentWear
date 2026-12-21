@@ -43,7 +43,8 @@ jobs:
 
   e2e:
     # full customer + admin journeys in a real browser (shop, cart, checkout, payment, OTP, admin)
-    runs-on: ubuntu-latest
+    # pinned: Playwright's browser builds lag behind the newest ubuntu-latest image
+    runs-on: ubuntu-24.04
     needs: [backend, frontend]
     steps:
       - uses: actions/checkout@v4
