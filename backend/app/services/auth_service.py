@@ -632,22 +632,6 @@ def revoke_auth_token(token: Optional[str]) -> None:
     if payload.get("jti"):
         REVOKED_TOKEN_IDS.add(payload["jti"])
 
-def logout_all_devices(request: Request) -> Dict[str, Any]:
-    request.session.clear()
-    return {
-        "success": True,
-        "message": "All-device logout placeholder acknowledged. Persisted token versioning should be enabled in PostgreSQL before public launch.",
-    }
-
-def deactivate_account_placeholder(request: Request) -> Dict[str, Any]:
-    user = get_session_user(request)
-    if not user:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Please sign in.")
-    return {
-        "success": True,
-        "message": "Account deactivate/delete placeholder acknowledged. Add owner confirmation, retention policy, and admin review before enabling.",
-    }
-
 def require_admin(request: Request) -> Dict[str, Any]:
     user = get_session_user(request)
     if not user or user.get("role") != "admin":

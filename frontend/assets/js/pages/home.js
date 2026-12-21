@@ -6,9 +6,9 @@ import { api } from '../api.js';
 // Pieces that have real 3/4 and side photos (<slug>-q.webp, <slug>-s.webp) turn like a turntable on the rail.
 const ANGLES = new Set(['essential-oversized-tee-bone-white', 'oxford-button-down-sky', 'essential-oversized-tee-jet-black']);
 // Studio rail order. Pieces with a back photo show it when twisted; shirts show a mirrored inside.
-const RAIL = ['violet-signal-tee', 'oxford-button-down-sky', 'essential-oversized-tee-bone-white', 'twill-overshirt-black', 'essential-oversized-tee-jet-black',
-  'trident-wordmark-tee-black', 'linen-camp-shirt-stone', 'heavyweight-classic-tee-maroon', 'formal-slim-shirt-navy',
-  'essential-oversized-tee-olive', 'oxford-button-down-white', 'heavyweight-classic-tee-sand', 'linen-camp-shirt-olive'];
+const RAIL = ['oxford-button-down-sky', 'essential-oversized-tee-jet-black', 'essential-oversized-tee-bone-white', 'heavyweight-classic-tee-maroon',
+  'linen-camp-shirt-stone', 'twill-overshirt-black', 'violet-signal-tee', 'oxford-button-down-white', 'essential-oversized-tee-olive',
+  'formal-slim-shirt-navy', 'heavyweight-classic-tee-sand', 'trident-wordmark-tee-black', 'linen-camp-shirt-olive'];
 
 await mountChrome({ page: 'home', overlayHeader: true });
 

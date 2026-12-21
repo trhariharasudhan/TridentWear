@@ -78,7 +78,7 @@ export function mountStudio(stage, pieces, { onFocusChange, reduced = matchMedia
     L = W * 1.25;
     total = S * items.length;
     railY = stage.querySelector('.studio__rail').offsetTop;
-    floor.style.top = `${Math.min(stage.clientHeight - 30, railY + W * 1.2 + stage.clientHeight * 0.07)}px`;
+    floor.style.top = `${Math.min(stage.clientHeight - 30, railY + W * 1.1 + stage.clientHeight * 0.02)}px`;
   }
 
   let offset = 0, vel = 0, lastVel = 0, accel = 0, target = null;

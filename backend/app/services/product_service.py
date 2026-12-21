@@ -107,14 +107,18 @@ CANVA_TSHIRT_SPEC: Dict[str, Any] = {
 }
 
 
-def _frontend_catalog_path():
-    """Static catalog mirror used by the GitHub Pages build. Never touched by tests:
-    writing it during pytest polluted the git-tracked file (bug fixed in v2)."""
-    from app.core.db_switch import is_test_mode
-    if is_test_mode():
-        import os, tempfile
-        return Path(os.getenv("TRIDENT_DB_DIR") or tempfile.gettempdir()) / "frontend_products_mirror.json"
-    return FRONTEND_PRODUCTS_PATH
+def export_static_catalog(path: Optional[Path] = None) -> Path:
+    """Write the current catalog to the static mirror used by the GitHub Pages demo build.
+
+    Run it on purpose (python scripts/export_catalog.py) before a Pages build. The live
+    server never calls this: rewriting a git-tracked static file on every order raced under
+    load, was lost on ephemeral hosts and dirtied the working tree.
+    """
+    target = Path(path) if path else FRONTEND_PRODUCTS_PATH
+    tmp = target.with_suffix(".tmp")
+    tmp.write_text(json.dumps(load_products(), indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    tmp.replace(target)  # atomic swap, never a half-written file
+    return target
 
 def normalize_image_path(value: str) -> str:
     image_value = str(value or "").strip()
@@ -242,16 +246,10 @@ def load_products() -> List[Dict[str, Any]]:
     return sorted(products, key=product_sort_key)
 
 def save_products(products: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
-    # Unused but kept for API stability. Syncs with DB and frontend json.
+    # Unused but kept for API stability.
     for product in products:
         db.update("products", {"id": product["id"]}, product)
     
-    all_prods = load_products()
-    try:
-        with open(_frontend_catalog_path(), "w") as f:
-            json.dump(all_prods, f, indent=2)
-    except Exception:
-        pass
     return all_prods
 
 def get_all_products(category: Optional[str] = None, featured: Optional[bool] = None) -> Dict[str, Any]:
@@ -277,12 +275,6 @@ def deduct_stock(order_items: List[Dict[str, Any]], order_id: Optional[str] = No
     oid = str(order_id) if order_id else f"ORD-{uuid.uuid4().hex[:8]}"
     if hasattr(db, "deduct_order_stock"):
         res = db.deduct_order_stock(oid, order_items)
-        try:
-            all_prods = load_products()
-            with open(_frontend_catalog_path(), "w") as f:
-                json.dump(all_prods, f, indent=2)
-        except Exception:
-            pass
         return res
 
     for item in order_items:
@@ -294,13 +286,6 @@ def deduct_stock(order_items: List[Dict[str, Any]], order_id: Optional[str] = No
             new_stock = max(0, int(p.get("stock", 0)) - qty)
             db.update("products", {"id": pid}, {"stock": new_stock})
             
-    # Sync with frontend json
-    try:
-        all_prods = load_products()
-        with open(_frontend_catalog_path(), "w") as f:
-            json.dump(all_prods, f, indent=2)
-    except Exception:
-        pass
     return True
 
 # Admin Product Management Logic
@@ -431,13 +416,6 @@ async def process_create_product(name, category, price, description, tag, sizes,
     }
     inserted = db.insert("products", new_product)
     
-    # Sync with frontend json
-    try:
-        all_prods = load_products()
-        with open(_frontend_catalog_path(), "w") as f:
-            json.dump(all_prods, f, indent=2)
-    except Exception:
-        pass
 
     return {"success": True, "message": "Product added successfully.", "product": inserted}
 
@@ -463,13 +441,6 @@ async def process_update_product(product_id: int, name, category, price, descrip
     updated = db.update("products", {"id": product_id}, updated_fields)
     returned_product = updated[0] if updated else existing
 
-    # Sync with frontend json
-    try:
-        all_prods = load_products()
-        with open(_frontend_catalog_path(), "w") as f:
-            json.dump(all_prods, f, indent=2)
-    except Exception:
-        pass
 
     return {"success": True, "message": "Product updated successfully.", "product": returned_product}
 
@@ -482,12 +453,5 @@ def process_delete_product(product_id: int) -> Dict[str, Any]:
     delete_uploaded_image(existing.get("image", ""))
     db.delete("products", {"id": product_id})
 
-    # Sync with frontend json
-    try:
-        all_prods = load_products()
-        with open(_frontend_catalog_path(), "w") as f:
-            json.dump(all_prods, f, indent=2)
-    except Exception:
-        pass
 
     return {"success": True, "message": f'{existing["name"]} deleted.'}
