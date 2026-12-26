@@ -6,8 +6,6 @@ from app.services.auth_service import (
     register_user,
     login_user,
     get_current_user_state,
-    deactivate_account_placeholder,
-    logout_all_devices,
     logout_user,
     send_mobile_otp,
     verify_mobile_otp,
@@ -80,13 +78,6 @@ def verify_otp(payload: VerifyOtpPayload, request: Request) -> Dict[str, Any]:
 def logout(request: Request) -> Dict[str, Any]:
     return logout_user(request)
 
-@router.post("/logout-all")
-def logout_all(request: Request) -> Dict[str, Any]:
-    return logout_all_devices(request)
-
-@router.post("/deactivate")
-def deactivate_account(request: Request) -> Dict[str, Any]:
-    return deactivate_account_placeholder(request)
 
 @router.post("/password-reset/request")
 def password_reset_request(payload: PasswordResetRequestPayload) -> Dict[str, Any]:
