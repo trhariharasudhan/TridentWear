@@ -11,7 +11,8 @@ for (const [dev, vp, mob] of [['desk', { width: 1440, height: 900 }, false], ['m
     p.on('pageerror', (e) => f.errors.push('pageerror: ' + e.message.slice(0, 160)));
     p.on('console', (m) => m.type() === 'error' && f.errors.push('console: ' + m.text().slice(0, 160)));
     p.on('response', (r) => r.status() >= 400 && f.bad.push(r.status() + ' ' + r.url().replace(base, '')));
-    p.on('requestfailed', (r) => !/jsdelivr|razorpay|googleapis/.test(r.url()) && f.bad.push('FAILED ' + r.url().replace(base, '')));
+    // ERR_ABORTED = request cancelled by a navigation (e.g. empty-bag checkout redirecting), not a failure
+    p.on('requestfailed', (r) => !/jsdelivr|razorpay|googleapis/.test(r.url()) && !/ERR_ABORTED/.test(r.failure()?.errorText || '') && f.bad.push('FAILED ' + r.url().replace(base, '') + ' ' + (r.failure()?.errorText || '')));
     try { await p.goto(base + pg, { waitUntil: 'networkidle', timeout: 20000 }); } catch (e) { f.errors.push('goto: ' + e.message.slice(0, 80)); }
     await p.waitForTimeout(1200);
     await p.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 700) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 120)); } scrollTo(0, 0); });
