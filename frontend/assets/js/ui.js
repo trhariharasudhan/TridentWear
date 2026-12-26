@@ -186,8 +186,7 @@ export async function mountChrome({ page = '', overlayHeader = false } = {}) {
   const mode = await getMode();
   const top = document.createElement('div');
   top.innerHTML = `
-    ${mode === 'demo' ? `<div class="demo-banner">Preview store — no backend connected. Orders & payments here are simulated. <a href="admin.html">Admin demo</a></div>` : ''}
-    <div class="topbar" aria-label="Announcements" aria-live="polite"><span class="topbar__msg">${ANNOUNCEMENTS[0]}</span></div>
+    <div class="topbar" aria-label="Announcements" aria-live="polite"><span class="topbar__msg">${ANNOUNCEMENTS[0]}</span>${mode === 'demo' ? '<span class="topbar__tag" title="This is a preview: orders and payments are simulated">Preview store</span>' : ''}</div>
     <header class="site-header ${overlayHeader ? 'site-header--overlay' : ''}">
       <div class="wrap header-row">
         <button class="icon-btn burger" data-open="nav" aria-label="Menu">${icon.menu}</button>

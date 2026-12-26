@@ -11,7 +11,7 @@ const ADDR_KEY = 'tw_last_address';
 const STATES = ['Andhra Pradesh', 'Arunachal Pradesh', 'Assam', 'Bihar', 'Chhattisgarh', 'Delhi', 'Goa', 'Gujarat', 'Haryana', 'Himachal Pradesh', 'Jammu and Kashmir', 'Jharkhand', 'Karnataka', 'Kerala', 'Ladakh', 'Madhya Pradesh', 'Maharashtra', 'Manipur', 'Meghalaya', 'Mizoram', 'Nagaland', 'Odisha', 'Puducherry', 'Punjab', 'Rajasthan', 'Sikkim', 'Tamil Nadu', 'Telangana', 'Tripura', 'Uttar Pradesh', 'Uttarakhand', 'West Bengal', 'Andaman and Nicobar Islands', 'Chandigarh', 'Dadra and Nagar Haveli and Daman and Diu', 'Lakshadweep'];
 
 const { lines, subtotal } = await cart.detailed();
-if (!lines.length) { location.replace('cart.html'); throw new Error('empty'); }
+if (!lines.length) { location.replace('cart.html'); await new Promise(() => {}); } // stop here quietly while the redirect happens
 const user = await session.load();
 const coupon = JSON.parse(sessionStorage.getItem(COUPON_KEY) || 'null');
 const discount = coupon ? Math.round(subtotal * coupon.discount_pct) / 100 : 0;

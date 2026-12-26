@@ -40,11 +40,13 @@ fs.writeFileSync(path.join(OUT, '.nojekyll'), '');
 
 // ---- inject API base (optional) into every page
 const pages = fs.readdirSync(OUT).filter((f) => f.endsWith('.html'));
-if (API_BASE) {
-  for (const f of pages) {
-    const file = path.join(OUT, f);
-    fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace('<head>', `<head>\n  <script>window.TW_API_BASE=${JSON.stringify(API_BASE)};</script>`));
-  }
+// No API base => a pure static demo: mark it so the site never probes a backend that isn't there.
+const inject = API_BASE
+  ? `<script>window.TW_API_BASE=${JSON.stringify(API_BASE)};</script>`
+  : '<script>window.TW_STATIC=true;</script>';
+for (const f of pages) {
+  const file = path.join(OUT, f);
+  fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace('<head>', `<head>\n  ${inject}`));
 }
 
 // ---- sitemap

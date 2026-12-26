@@ -6,7 +6,8 @@
 // If no backend answers, the site runs in DEMO mode (browser-only data, simulated payments).
 export const CONFIG = {
   apiBase: (window.TW_API_BASE ?? '').replace(/\/$/, ''),
-  forceDemo: false,
+  // static Pages build with no backend URL: skip the health probe entirely
+  forceDemo: window.TW_STATIC === true,
   healthTimeoutMs: 2500,
 
   // Business details — placeholders until launch (edit here, used across the site)

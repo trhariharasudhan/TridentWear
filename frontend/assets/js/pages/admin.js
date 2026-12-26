@@ -14,7 +14,7 @@ if (!user || user.role !== 'admin') {
     <h1 class="h2">Admin access only</h1><p class="muted">${user ? 'Your account does not have admin rights.' : 'Please sign in with an admin account.'}</p>
     <a class="btn" href="account.html?next=admin.html">Sign in</a>
     ${(await getMode()) === 'demo' ? '<p class="dev-hint">Preview mode admin: <b>admin@tridentwear.in</b> / <b>Admin@123</b></p>' : ''}</div></div>`;
-  throw new Error('not admin');
+  await new Promise(() => {}); // nothing else to load for non-admins
 }
 
 const SECTIONS = [

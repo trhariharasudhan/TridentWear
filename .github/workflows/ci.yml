@@ -65,5 +65,15 @@ jobs:
           TRIDENT_DB_DIR=/tmp/twdb ADMIN_PASSWORD=Admin@12345 nohup python -m uvicorn app.main:app --host 127.0.0.1 --port 8020 --app-dir backend > /tmp/uvicorn.log 2>&1 &
           for i in $(seq 1 30); do curl -sf http://127.0.0.1:8020/ > /dev/null && break; sleep 1; done
       - run: node tests/e2e/smoke.mjs
+      - name: Red-flag audit (full stack)
+        run: node tests/e2e/page-audit.mjs http://127.0.0.1:8020/ live
+      - name: Static GitHub Pages build - audit + customer journey
+        run: |
+          node scripts/build-pages.js
+          mkdir -p /tmp/pages && ln -s "$PWD/frontend/dist" /tmp/pages/TridentWear
+          (cd /tmp/pages && nohup python -m http.server 8030 > /dev/null 2>&1 &)
+          sleep 2
+          node tests/e2e/page-audit.mjs http://127.0.0.1:8030/TridentWear/ pages
+          node tests/e2e/demo-flow.mjs http://127.0.0.1:8030/TridentWear/
       - if: failure()
         run: tail -100 /tmp/uvicorn.log

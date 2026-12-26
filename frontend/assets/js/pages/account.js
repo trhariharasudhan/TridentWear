@@ -31,7 +31,7 @@ async function renderAuth(tab = 'login') {
   shell(`
     <div class="tabs" role="tablist"><button data-tab="login" class="${tab === 'login' ? 'is-on' : ''}">Sign in</button><button data-tab="register" class="${tab === 'register' ? 'is-on' : ''}">Create account</button></div>
     <div data-pane></div>
-    ${demo ? `<p class="dev-hint">Preview mode: accounts are stored in this browser only. Admin demo login: <b>admin@tridentwear.in</b> / <b>Admin@123</b></p>` : ''}`);
+    ${demo ? `<p class="dev-hint">Preview mode: accounts are stored in this browser only.</p>` : ''}`);
   $$('[data-tab]').forEach((b) => b.addEventListener('click', () => renderAuth(b.dataset.tab)));
   tab === 'login' ? loginPane() : registerPane();
 }
